@@ -58,4 +58,10 @@ def is_same_stripes(matrix):
       if matrix[i][j] != matrix[i-1][j-1]:
         return False
   return True
-   
+
+
+def factorial(n):
+  if n == 0:
+    return 1
+  else:
+    return n * factorial(n-1)
