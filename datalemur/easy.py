@@ -26,3 +26,27 @@ def is_same_stripes(matrix):
             if matrix[i][j] != matrix[i-1][j-1]:
                 return False            
     return True
+
+
+
+def convertToBase13(num): 
+  """
+    num: integer 
+    return: base-13 number (str)
+  """
+  dig13 = '0123456789ABC'
+    
+  # base case
+  if num == 0:
+    return '0'
+
+  # creates the negative case and recursively solves
+  if num < 0: 
+    return '-' + convertToBase13(-num)
+
+  # num < 13 is already defined by position in dig13
+  if num < 13:
+    return dig13[num]
+
+  # uses modulo and recursion
+  return convertToBase13(num // 13) + dig13[num % 13]
