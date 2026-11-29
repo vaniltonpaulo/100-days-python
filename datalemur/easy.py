@@ -50,3 +50,12 @@ def convertToBase13(num):
 
   # uses modulo and recursion
   return convertToBase13(num // 13) + dig13[num % 13]
+
+
+def is_same_stripes(matrix):
+  for i in range(1, len(matrix)):
+    for j in range(1, len(matrix)):
+      if matrix[i][j] != matrix[i-1][j-1]:
+        return False
+  return True
+   
