@@ -65,3 +65,8 @@ def factorial(n):
     return 1
   else:
     return n * factorial(n-1)
+
+
+def intersection(a, b):
+  intersection_list = [value for value in a if value in b]
+  return intersection_list
