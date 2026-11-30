@@ -70,3 +70,8 @@ def factorial(n):
 def intersection(a, b):
   intersection_list = [value for value in a if value in b]
   return intersection_list
+
+
+def intersection(a, b):
+  intersection_list = [value for value in a if value in b]
+  return intersection_list
