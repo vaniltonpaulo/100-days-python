@@ -15,8 +15,41 @@ class Test:
             print(f"  FAIL{label}: expected {repr(expected)}, got {repr(actual)}")
 
     @classmethod
-    def summary(cls):
+    def run(cls, examples):
+        """Run tests pasted straight from the exercise, e.g.
+
+            Test.run('''
+            findLargestNum([4, 5, 1, 3]) ➞ 5
+            findLargestNum([300, 200, 600, 150]) ➞ 600
+            ''')
+        """
         caller_globals = inspect.stack()[1].frame.f_globals
+        # Some exercises write JavaScript-style values; treat them as Python ones.
+        namespace = {"true": True, "false": False, "null": None, **caller_globals}
+
+        for line in examples.strip().splitlines():
+            line = line.strip()
+            if "➞" not in line or line.startswith("#"):
+                continue  # skip blank lines, notes and comments
+            call, _, expected = line.partition("➞")
+            call, expected = call.strip(), expected.strip()
+            try:
+                actual = eval(call, namespace)
+                expected_value = eval(expected, namespace)
+            except Exception as e:
+                cls._failed += 1
+                print(f"  ERROR ({call}): {type(e).__name__}: {e}")
+                continue
+            cls.assert_equals(actual, expected_value, msg=call)
+
+        cls._print_summary(caller_globals)
+
+    @classmethod
+    def summary(cls):
+        cls._print_summary(inspect.stack()[1].frame.f_globals)
+
+    @classmethod
+    def _print_summary(cls, caller_globals):
         functions = [
             name for name, obj in caller_globals.items()
             if inspect.isfunction(obj) and obj.__module__ == caller_globals.get("__name__")
