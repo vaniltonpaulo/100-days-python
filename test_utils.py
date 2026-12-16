@@ -1,4 +1,31 @@
 import inspect
+import io
+import tokenize
+
+
+def _split_example(line):
+    """Split one example into (call, expected), or return None if it isn't one.
+
+    Understands both styles exercises use:
+        f(1) ➞ 2
+        f(1) # 2
+    """
+    if not line or line.startswith("#"):
+        return None
+    if "➞" in line:
+        call, _, expected = line.partition("➞")
+        return call.strip(), expected.strip()
+    # Use Python's own tokenizer to find the comment, so a "#" inside a
+    # string such as f("#abc") isn't mistaken for the start of the result.
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(line).readline):
+            if token.type == tokenize.COMMENT:
+                col = token.start[1]
+                return line[:col].strip(), line[col + 1:].strip()
+    except (tokenize.TokenError, SyntaxError):
+        pass
+    return None
+
 
 class Test:
     _passed = 0
@@ -27,12 +54,13 @@ class Test:
         # Some exercises write JavaScript-style values; treat them as Python ones.
         namespace = {"true": True, "false": False, "null": None, **caller_globals}
 
+        found = 0
         for line in examples.strip().splitlines():
-            line = line.strip()
-            if "➞" not in line or line.startswith("#"):
-                continue  # skip blank lines, notes and comments
-            call, _, expected = line.partition("➞")
-            call, expected = call.strip(), expected.strip()
+            parts = _split_example(line.strip())
+            if parts is None:
+                continue  # blank lines, notes and comments
+            call, expected = parts
+            found += 1
             try:
                 actual = eval(call, namespace)
                 expected_value = eval(expected, namespace)
@@ -42,6 +70,8 @@ class Test:
                 continue
             cls.assert_equals(actual, expected_value, msg=call)
 
+        if found == 0:
+            print("  WARNING: no examples found. Write them as  f(x) ➞ result  or  f(x) # result")
         cls._print_summary(caller_globals)
 
     @classmethod

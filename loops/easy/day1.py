@@ -58,3 +58,56 @@ Test.run("""
 difference_max_min([44, 32, 86, 19]) ➞ 67
 """)
 # Smallest number is 19, biggest is 86.
+
+def get_sum_of_elements(lst):
+    return sum(lst)
+
+
+Test.run("""
+get_sum_of_elements([2, 7, 4]) ➞ 13
+
+get_sum_of_elements([45, 3, 0]) ➞ 48
+
+get_sum_of_elements([-2, 84, 23]) ➞ 105
+""")
+
+def num_to_dashes(num):
+    return "-" * num
+
+Test.run("""
+num_to_dashes(1) ➞ "-"
+
+num_to_dashes(5) ➞ "-----"
+
+num_to_dashes(3) ➞ "---"
+""")
+
+def last_failed_check(results):
+    for i in range(len(results) - 1, -1, -1):
+        if results[i] == "fail":
+            return i
+    return -1
+
+Test.run("""
+last_failed_check(["pass", "fail", "pass", "fail"]) # 3
+
+last_failed_check(["pass", "pass"]) # -1
+
+last_failed_check(["fail", "pass"]) # 0
+""")
+
+print(range(4 - 1, -1, -1))
+for i in range(4, -1, -1):
+    print(i)
+
+
+def how_many_times(num):
+    return "Ed" +"a" * num + "bit"
+
+Test.run("""
+how_many_times(5) ➞ "Edaaaaabit"
+
+how_many_times(0) ➞ "Edbit"
+
+how_many_times(12) ➞ "Edaaaaaaaaaaaabit"
+""")
